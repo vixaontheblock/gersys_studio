@@ -43,3 +43,5 @@ Para el nombre de sitio se declara `WebSite.name = Gersys Hair Studio` y `altern
 No se han inventado reseñas, puntuaciones, tarifas, disponibilidad ni certificaciones adicionales. Dirección, horarios y formación se conservaron de los datos del proyecto: el negocio debe mantenerlos actualizados.
 
 Documentación oficial: https://developers.google.com/search/docs/appearance/site-names y https://developers.google.com/search/docs/appearance/structured-data/local-business.
+
+Corregir diseño responsive del panel móvil
