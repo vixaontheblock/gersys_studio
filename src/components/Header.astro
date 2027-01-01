@@ -1,10 +1,22 @@
 ---
-import { business } from '../data/site';
+// Home and service pages carry the booking form; any other page links to the one at home.
+const path = Astro.url.pathname;
+const reserve = path === '/' || path.startsWith('/servicios/') ? '#reservar' : '/#reservar';
 ---
 <header class="header">
  <div class="container header-inner">
   <a href="/" class="brand" aria-label="Gersys Hair Studio, inicio"><img src="/images/logo-gersys.webp" alt="Gersys Hair Studio" width="900" height="416" /></a>
-  <nav aria-label="Navegación principal"><a href="/#services">Servicios</a><a href="/#gallery">Nuestro trabajo</a><a href="/#training">Formación</a><a href="/#location">Visítanos</a></nav>
-  <a class="button small" href={business.booking} target="_blank" rel="noopener noreferrer">Reservar cita</a>
+  <nav id="site-nav" aria-label="Navegación principal"><a href="/#services">Servicios</a><a href="/#gallery">Nuestro trabajo</a><a href="/#expertise">El salón</a><a href="/#training">Formación</a><a href="/#location">Visítanos</a></nav>
+  <a class="button small" href={reserve}>Reservar cita</a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menú"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="bar-top" d="M4 8h16"/><path class="bar-bottom" d="M4 16h16"/></svg></button>
  </div>
 </header>
+<script>
+ const header = document.querySelector('.header')!;
+ const button = header.querySelector<HTMLButtonElement>('.menu-button')!;
+ const setOpen = (open: boolean) => { header.classList.toggle('menu-open', open); button.setAttribute('aria-expanded', String(open)); };
+ button.addEventListener('click', () => setOpen(!header.classList.contains('menu-open')));
+ header.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
+ document.addEventListener('click', event => { if (!header.contains(event.target as Node)) setOpen(false); });
+ document.addEventListener('keydown', event => { if (event.key === 'Escape' && header.classList.contains('menu-open')) { setOpen(false); button.focus(); } });
+</script>

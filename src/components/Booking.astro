@@ -1,0 +1,132 @@
+---
+import { business, services, whatsapp } from '../data/site';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+const { selected = '' } = Astro.props;
+---
+<section class="booking" id="reservar" aria-labelledby="booking-title" tabindex="-1">
+ <div class="container">
+  <div class="booking-heading">
+   <h2 id="booking-title">Reserva tu cita por WhatsApp</h2>
+   <p>Elige lo que te interesa y escribimos el mensaje por ti. El salón te responde con precio y disponibilidad.</p>
+  </div>
+  <svg class="neon" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 172 C70 172 96 150 120 128 C160 92 214 104 258 126 C318 156 356 126 388 84 C428 30 470 8 508 34 C552 64 540 128 592 138 C650 148 672 62 724 62 C778 62 772 138 832 150 C904 164 930 112 986 112 C1050 112 1080 168 1200 168"/></svg>
+  <noscript><p class="booking-fallback">Escríbenos directamente: <a href={whatsapp(selected || undefined)}>abrir WhatsApp al {business.displayPhone}</a>.</p></noscript>
+  <form class="booking-form" novalidate data-phone={business.phone.replace('+', '')}>
+   <div class="booking-fields">
+    <fieldset id="field-services" aria-describedby="error-services">
+     <legend>¿Qué te interesa? <small>Puedes elegir varios</small></legend>
+     <div class="chips">{services.map(s => <label class="chip"><input type="checkbox" name="servicio" value={s.name} checked={s.name === selected} /><span>{s.name}</span></label>)}</div>
+     <p class="field-error" id="error-services" hidden>Elige al menos un servicio.</p>
+    </fieldset>
+    <fieldset>
+     <legend>¿Qué día prefieres? <small class="calendar-month"></small></legend>
+     <div class="calendar"><div class="calendar-head" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="calendar-days"></div></div>
+     <label class="chip flexible"><input type="radio" name="dia" value="" checked /><span>Cualquier día</span></label>
+    </fieldset>
+    <div class="field"><label for="booking-time">¿A qué hora?</label><select id="booking-time" name="hora"></select></div>
+    <div class="field"><label for="booking-name">Tu nombre</label><input id="booking-name" name="nombre" type="text" autocomplete="name" maxlength="60" aria-describedby="error-name" /><p class="field-error" id="error-name" hidden>Escribe tu nombre para que el salón sepa quién reserva.</p></div>
+    <div class="field"><label for="booking-note">¿Algo que debamos saber? <small>Opcional</small></label><textarea id="booking-note" name="comentario" rows="3" maxlength="300" placeholder="Por ejemplo, si llevas tinte o decoloración"></textarea></div>
+   </div>
+   <div class="booking-send">
+    <p class="preview-label" id="preview-label">Este es el mensaje que enviarás</p>
+    <p class="message" aria-labelledby="preview-label" role="group"></p>
+    <button class="button whatsapp" type="submit"><WhatsAppIcon />Enviar por WhatsApp</button>
+    <p class="booking-note">Se abre WhatsApp al {business.displayPhone}. Tu cita queda confirmada cuando el salón te responda.</p>
+    <div class="sent" role="status"></div>
+    <template id="sent-template"><p><strong>Falta un paso:</strong> toca enviar en WhatsApp.</p><p>¿No se abrió? <a target="_blank" rel="noopener noreferrer">Abrir de nuevo</a> o <button type="button">copiar el mensaje</button></p></template>
+   </div>
+  </form>
+ </div>
+</section>
+<script>
+ import { days, hoursFor, buildMessage, panamaNow, longDay, hourLabel } from '../scripts/booking';
+
+ const section = document.querySelector<HTMLElement>('#reservar')!;
+ const form = section.querySelector<HTMLFormElement>('form')!;
+ const time = form.querySelector<HTMLSelectElement>('#booking-time')!;
+ const name = form.querySelector<HTMLInputElement>('#booking-name')!;
+ const note = form.querySelector<HTMLTextAreaElement>('#booking-note')!;
+ const services = [...form.querySelectorAll<HTMLInputElement>('[name=servicio]')];
+ const message = form.querySelector<HTMLElement>('.message')!;
+ const sent = form.querySelector<HTMLElement>('.sent')!;
+ const now = panamaNow();
+
+ const calendar = days(now);
+ form.querySelector('.calendar-month')!.textContent = [...new Set(calendar.filter(d => d.open).map(d => d.month))].join(' y ');
+ form.querySelector('.calendar-days')!.append(...calendar.map(day => {
+  const label = document.createElement('label');
+  label.className = 'day';
+  const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'dia', value: day.iso, disabled: !day.open });
+  input.setAttribute('aria-label', longDay(day.iso) + (day.open ? '' : ', no disponible'));
+  const number = document.createElement('span');
+  number.textContent = String(day.number);
+  label.append(input, number);
+  return label;
+ }));
+
+ const selectedDay = () => form.querySelector<HTMLInputElement>('[name=dia]:checked')?.value || '';
+ const selectedServices = () => services.filter(s => s.checked).map(s => s.value);
+
+ function fillHours() {
+  const previous = time.value;
+  time.replaceChildren(new Option('Cualquier hora', ''), ...hoursFor(selectedDay(), now).map(h => new Option(hourLabel(h), String(h))));
+  if ([...time.options].some(o => o.value === previous)) time.value = previous;
+ }
+ const currentMessage = () => buildMessage({ services: selectedServices(), day: selectedDay(), hour: time.value, name: name.value, note: note.value });
+ function update() { message.textContent = currentMessage(); }
+ function setError(field: HTMLElement, id: string, invalid: boolean) {
+  document.getElementById(id)!.hidden = !invalid;
+  field.toggleAttribute('data-invalid', invalid);
+  if (field === name) name.setAttribute('aria-invalid', String(invalid));
+ }
+ const servicesField = form.querySelector<HTMLElement>('#field-services')!;
+
+ form.addEventListener('input', event => {
+  const target = event.target as HTMLInputElement;
+  if (target.name === 'dia') fillHours();
+  if (target.name === 'servicio') setError(servicesField, 'error-services', false);
+  if (target === name) setError(name, 'error-name', false);
+  sent.replaceChildren();
+  update();
+ });
+
+ form.addEventListener('submit', event => {
+  event.preventDefault();
+  const noService = !selectedServices().length;
+  const noName = !name.value.trim();
+  setError(servicesField, 'error-services', noService);
+  setError(name, 'error-name', noName);
+  if (noService) return services[0].focus();
+  if (noName) return name.focus();
+
+  const text = currentMessage();
+  const url = `https://wa.me/${form.dataset.phone}?text=${encodeURIComponent(text)}`;
+  sent.replaceChildren(document.querySelector<HTMLTemplateElement>('#sent-template')!.content.cloneNode(true));
+  sent.querySelector('a')!.href = url;
+  const copy = sent.querySelector('button')!;
+  copy.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(text); copy.textContent = 'mensaje copiado'; }
+   catch { getSelection()?.selectAllChildren(message); copy.textContent = 'mensaje seleccionado, cópialo'; }
+  });
+  (window as any).gtag?.('event', 'generate_lead', { method: 'whatsapp', services: selectedServices().join(', ') });
+  // In-app browsers (Instagram, TikTok) often drop new tabs, so phones go straight to WhatsApp.
+  if (matchMedia('(pointer: coarse)').matches) location.href = url;
+  else window.open(url, '_blank', 'noopener');
+ });
+
+ document.querySelectorAll<HTMLElement>('[data-reserve]').forEach(link => link.addEventListener('click', () => {
+  const box = services.find(s => s.value === link.dataset.reserve);
+  if (box) { box.checked = true; setError(servicesField, 'error-services', false); update(); }
+ }));
+
+ fillHours();
+ update();
+ // The browser may restore earlier answers when the person comes back from WhatsApp.
+ addEventListener('pageshow', () => { fillHours(); update(); });
+
+ const neon = section.querySelector('.neon')!;
+ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && section.getBoundingClientRect().top > innerHeight) {
+  neon.classList.add('off');
+  new IntersectionObserver((entries, observer) => { if (entries.some(e => e.isIntersecting)) { neon.classList.remove('off'); observer.disconnect(); } }, { threshold: .4 }).observe(neon);
+ }
+</script>

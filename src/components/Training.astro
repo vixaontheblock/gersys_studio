@@ -7,7 +7,8 @@ const courses = [
 ];
 ---
 <section class="section container training" id="training" aria-labelledby="training-title">
- <div class="section-heading"><div><p class="eyebrow">Cursos y certificaciones</p><h2 id="training-title">La formación<br />también se nota.</h2></div><p>Seguir aprendiendo forma parte del trabajo. Estas son las formaciones realizadas en los últimos años.</p></div>
- <div class="training-list">{courses.map(course => <article class="training-item"><span class="training-year">{course.year} · {course.type}</span><h3>{course.name}</h3><p>{course.description}</p></article>)}</div>
+ <div class="section-heading"><h2 id="training-title">La formación también se nota.</h2><p>Seguir aprendiendo forma parte del trabajo. Estas son las formaciones realizadas en los últimos años.</p></div>
+ <div class="training-body"><img src="/images/gallery/gersys-team.webp" srcset="/images/gallery/gersys-team-480.webp 480w, /images/gallery/gersys-team.webp 1000w" sizes="(max-width: 760px) 90vw, 38vw" alt="Fotografía de una jornada de formación compartida por Gersys Hair Studio" width="1000" height="1500" loading="lazy" decoding="async" />
+ <div class="training-list">{courses.map(course => <article class="training-item"><span class="training-year">{course.year} · {course.type}</span><h3>{course.name}</h3><p>{course.description}</p></article>)}</div></div>
  <p class="training-note">Especialización en color desde 2019. Gersys Hair Studio abrió sus puertas en Brisas del Golf en 2021.</p>
 </section>

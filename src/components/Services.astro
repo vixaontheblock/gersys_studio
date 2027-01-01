@@ -1,8 +1,11 @@
 ---
-import { services, whatsapp } from '../data/site';
+import { services } from '../data/site';
 ---
 <section class="section container" id="services" aria-labelledby="services-title">
- <div class="section-heading"><div><p class="eyebrow">Nuestros servicios</p><h2 id="services-title">¿Qué te gustaría<br /><em>hacerte hoy?</em></h2></div><p>Desde un retoque de color hasta un cambio completo. Encuentra tu servicio y conversemos sobre tu próxima cita.</p></div>
- <div class="services-list">{services.map(service => <article class="service-row"><h3>{service.name}</h3><p>{service.text}</p>{service.slug ? <a class="text-link" href={`/servicios/${service.slug}/`} aria-label={`Conocer el servicio de ${service.name}`}>Conocer el servicio</a> : <a class="text-link" href={whatsapp(`consultar sobre ${service.name.toLowerCase()}`)} target="_blank" rel="noopener noreferrer" aria-label={`Consultar ${service.name} por WhatsApp`}>Consultar</a>}</article>)}</div>
- <p class="service-note">Para conocer el precio y el tiempo de tu servicio, escríbenos antes de reservar.</p>
+ <div class="section-heading"><h2 id="services-title">¿Qué te gustaría hacerte hoy?</h2><p>Desde un retoque de color hasta un cambio completo. Elige tu servicio y pide tu cita por WhatsApp.</p></div>
+ <ul class="services-list" role="list">{services.map(service => <li class="service-row">
+  <img class="arch" src={`/images/gallery/${service.thumb}.webp`} alt="" width="264" height="352" loading="lazy" decoding="async" />
+  <div class="service-text"><h3>{service.name}</h3><p>{service.text}</p></div>
+  <div class="service-actions"><a class="button outline" href="#reservar" data-reserve={service.name} aria-label={`Reservar ${service.name}`}>Reservar</a>{service.slug && <a class="text-link" href={`/servicios/${service.slug}/`} aria-label={`Ver detalles de ${service.name}`}>Ver detalles</a>}</div>
+ </li>)}</ul>
 </section>

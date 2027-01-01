@@ -1,0 +1,32 @@
+<dialog id="photo-dialog" aria-label="Fotografía ampliada">
+ <div class="lightbox">
+  <img alt="" />
+  <div class="lightbox-bar">
+   <button type="button" data-step="-1" aria-label="Fotografía anterior"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <p class="photo-caption" aria-live="polite"></p>
+   <button type="button" data-step="1" aria-label="Fotografía siguiente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <button type="button" class="lightbox-close" autofocus>Cerrar</button>
+ </div>
+</dialog>
+<script>
+ const dialog = document.querySelector<HTMLDialogElement>('#photo-dialog')!;
+ const image = dialog.querySelector('img')!;
+ const caption = dialog.querySelector('.photo-caption')!;
+ const links = [...document.querySelectorAll<HTMLAnchorElement>('.photo-open')];
+ let current = 0;
+ const show = (index: number) => {
+  current = (index + links.length) % links.length;
+  const link = links[current];
+  image.src = link.href; image.alt = link.querySelector('img')?.alt || ''; caption.textContent = link.dataset.caption || '';
+ };
+ links.forEach((link, index) => link.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault(); show(index); dialog.showModal(); document.body.classList.add('modal-open');
+ }));
+ dialog.querySelectorAll<HTMLElement>('[data-step]').forEach(b => b.addEventListener('click', () => show(current + Number(b.dataset.step))));
+ dialog.addEventListener('keydown', event => { if (event.key === 'ArrowRight') show(current + 1); if (event.key === 'ArrowLeft') show(current - 1); });
+ dialog.querySelector('.lightbox-close')!.addEventListener('click', () => dialog.close());
+ dialog.addEventListener('click', event => { if (event.target === dialog || event.target === dialog.firstElementChild) dialog.close(); });
+ dialog.addEventListener('close', () => { document.body.classList.remove('modal-open'); links[current].focus(); });
+</script>
