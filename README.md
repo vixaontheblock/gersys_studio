@@ -23,6 +23,13 @@ No es necesario comprar un dominio ni recuperar el .com para utilizar esta versi
 
 Esta entrega no cambia el despliegue público por sí sola.
 
+## Reservas
+
+La sección `#reservar` (portada y páginas de servicios) arma un mensaje con servicio, día, hora, nombre y nota, y lo abre en WhatsApp al número de `business.phone`. El mensaje indica que la persona vio los servicios en la web. La web no guarda datos ni consulta disponibilidad: el salón confirma cada cita por WhatsApp.
+
+- `src/components/Booking.astro`: formulario.
+- `src/scripts/booking.ts`: días, horario y texto del mensaje. Si cambia el horario del salón, actualizarlo aquí, en `Location.astro`, en `FAQ.astro` y en `BaseLayout.astro`.
+
 ## Contenido
 
 - `src/data/site.ts`: contacto, reservas, catálogo y textos de las páginas de servicios.
@@ -44,4 +51,3 @@ No se han inventado reseñas, puntuaciones, tarifas, disponibilidad ni certifica
 
 Documentación oficial: https://developers.google.com/search/docs/appearance/site-names y https://developers.google.com/search/docs/appearance/structured-data/local-business.
 
-Corregir diseño responsive del panel móvil
