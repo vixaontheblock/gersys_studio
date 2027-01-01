@@ -13,11 +13,10 @@ const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
 export const longDay = (iso: string) => format(iso, { weekday: 'long', day: 'numeric', month: 'long' });
 export const hourLabel = (hour: number) => `${hour % 12 || 12}:00 ${hour < 12 ? 'a. m.' : 'p. m.'}`;
 
-/** Hours that can be requested. The last one is an hour before closing. Mondays are closed. */
+/** Hours that can be requested. The last one is an hour before closing. */
 export function hoursFor(iso: string, now: Now): number[] {
   const weekday = iso ? at(iso).getUTCDay() : 2;
-  if (weekday === 1) return [];
-  const [open, close] = weekday === 0 ? [11, 16] : [9, 19];
+  const [open, close] = weekday === 0 ? [11, 16] : weekday === 1 ? [9, 20] : [9, 19];
   const hours = Array.from({ length: close - open }, (_, i) => open + i);
   return iso === now.iso ? hours.filter(h => h > now.hour) : hours;
 }
