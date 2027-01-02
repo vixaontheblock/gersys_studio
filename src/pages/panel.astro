@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/panel.css';
+---
+<BaseLayout title="Panel del salón | Gersys Hair Studio" noindex><main id="main-content" class="panel"><noscript>El panel necesita JavaScript.</noscript></main></BaseLayout>
+<script>
+ import { startPanel } from '../scripts/panel';
+ startPanel(document.querySelector<HTMLElement>('.panel')!);
+</script>

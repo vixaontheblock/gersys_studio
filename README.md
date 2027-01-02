@@ -10,14 +10,13 @@ Se requiere Node.js 22.12 o posterior, compatible con Astro 6.
 npm ci
 npm run dev
 npm run build
-npm run preview
 ```
 
-El resultado de producción se genera en `dist/`. No requiere servidor de aplicación ni base de datos. No colocar reglas que envíen todas las rutas a index.html: las páginas de servicios tienen su propio HTML y existe una página 404.
+El resultado de producción se genera en `.vercel/output/`. Las páginas son estáticas; solo `/api/` usa funciones de Vercel. No colocar reglas que envíen todas las rutas a index.html: las páginas de servicios tienen su propio HTML y existe una página 404.
 
 ## Publicar en el proyecto existente de Vercel
 
-Reemplazar los archivos del repositorio conectado con esta versión y publicar en el mismo proyecto de Vercel. Preset: Astro. Comando de compilación: `npm run build`. Carpeta de salida: `dist`.
+Reemplazar los archivos del repositorio conectado con esta versión y publicar en el mismo proyecto de Vercel. Preset: Astro. Comando de compilación: `npm run build`. La carpeta de salida la define el adaptador.
 
 No es necesario comprar un dominio ni recuperar el .com para utilizar esta versión. Si existe una variable `SITE_URL` en Vercel, eliminar su antiguo valor o cambiarla a `https://gersys-studio.vercel.app`. El valor predeterminado del código ya es ese dominio. La variable solo se necesita para una futura migración intencional.
 
@@ -25,10 +24,26 @@ Esta entrega no cambia el despliegue público por sí sola.
 
 ## Reservas
 
-La sección `#reservar` (portada y páginas de servicios) arma un mensaje con servicio, día, hora, nombre y nota, y lo abre en WhatsApp al número de `business.phone`. El mensaje indica que la persona vio los servicios en la web. La web no guarda datos ni consulta disponibilidad: el salón confirma cada cita por WhatsApp.
+La sección `#reservar` tiene dos modos:
 
-- `src/components/Booking.astro`: formulario.
-- `src/scripts/booking.ts`: días, horario y texto del mensaje. Si cambia el horario del salón, actualizarlo aquí, en `Location.astro`, en `FAQ.astro` y en `BaseLayout.astro`.
+1. **WhatsApp** (por defecto): arma un mensaje con servicio, día, hora y nombre. No guarda nada.
+2. **Agenda en línea**: muestra servicios con precio y duración, profesionales y horas libres, y aparta la cita. Se activa desde `/panel/`. Si la base de datos no responde o la agenda está apagada, la web vuelve sola al modo WhatsApp.
+
+El salón administra todo en `/panel/`: citas, bloqueos, servicios, equipo y horarios propios.
+
+### Puesta en marcha en Vercel
+
+1. Conectar una base Neon Postgres al proyecto. Vercel agrega `DATABASE_URL`. Las tablas y el catálogo inicial se crean solos en la primera visita a `/panel/`.
+2. Crear la variable `ADMIN_PASSWORD`, de 12 caracteres o más, y volver a desplegar.
+3. Entrar a `/panel/`, pasar las citas que ya existan en la agenda anterior y tocar **Activar**.
+
+### Código
+
+- `src/scripts/booking.ts`: horario del salón, fechas y textos. Si cambia el horario, actualizarlo aquí, en `Location.astro`, `FAQ.astro` y `BaseLayout.astro`.
+- `src/scripts/agenda.ts` y `src/components/Booking.astro`: reserva de la clienta. `src/scripts/panel.ts`: panel.
+- `src/server/`: base de datos, catálogo inicial y cálculo de horas. `src/pages/api/`: rutas del servidor.
+
+La base de datos impide dos citas a la vez con la misma persona, aunque dos clientas confirmen en el mismo instante. Para probar en local: `DATABASE_URL=… ADMIN_PASSWORD=… npm run dev`.
 
 ## Contenido
 

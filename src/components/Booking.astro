@@ -7,11 +7,12 @@ const { selected = '' } = Astro.props;
  <div class="container">
   <div class="booking-heading">
    <h2 id="booking-title">Reserva tu cita por WhatsApp</h2>
-   <p>Elige lo que te interesa y escribimos el mensaje por ti. El salón te responde con precio y disponibilidad.</p>
+   <p class="booking-intro">Elige lo que te interesa y escribimos el mensaje por ti. El salón te responde con precio y disponibilidad.</p>
   </div>
   <svg class="neon" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 172 C70 172 96 150 120 128 C160 92 214 104 258 126 C318 156 356 126 388 84 C428 30 470 8 508 34 C552 64 540 128 592 138 C650 148 672 62 724 62 C778 62 772 138 832 150 C904 164 930 112 986 112 C1050 112 1080 168 1200 168"/></svg>
   <noscript><p class="booking-fallback">Escríbenos directamente: <a href={whatsapp(selected || undefined)}>abrir WhatsApp al {business.displayPhone}</a>.</p></noscript>
-  <form class="booking-form" novalidate data-phone={business.phone.replace('+', '')}>
+  <div class="agenda" data-selected={selected}></div>
+  <form class="booking-form whatsapp-form" novalidate data-phone={business.phone.replace('+', '')}>
    <div class="booking-fields">
     <fieldset id="field-services" aria-describedby="error-services">
      <legend>¿Qué te interesa? <small>Puedes elegir varios</small></legend>
@@ -39,10 +40,11 @@ const { selected = '' } = Astro.props;
  </div>
 </section>
 <script>
- import { days, hoursFor, buildMessage, panamaNow, longDay, hourLabel } from '../scripts/booking';
+ import { buildMessage, calendarDays, hoursFor, longDay, monthName, panamaNow, timeLabel } from '../scripts/booking';
+ import { startAgenda } from '../scripts/agenda';
 
  const section = document.querySelector<HTMLElement>('#reservar')!;
- const form = section.querySelector<HTMLFormElement>('form')!;
+ const form = section.querySelector<HTMLFormElement>('.whatsapp-form')!;
  const time = form.querySelector<HTMLSelectElement>('#booking-time')!;
  const name = form.querySelector<HTMLInputElement>('#booking-name')!;
  const note = form.querySelector<HTMLTextAreaElement>('#booking-note')!;
@@ -51,15 +53,15 @@ const { selected = '' } = Astro.props;
  const sent = form.querySelector<HTMLElement>('.sent')!;
  const now = panamaNow();
 
- const calendar = days(now);
- form.querySelector('.calendar-month')!.textContent = [...new Set(calendar.filter(d => d.open).map(d => d.month))].join(' y ');
+ const calendar = calendarDays(now.iso).map(iso => ({ iso, open: iso >= now.iso && hoursFor(iso, now).length > 0 }));
+ form.querySelector('.calendar-month')!.textContent = [...new Set(calendar.filter(d => d.open).map(d => monthName(d.iso)))].join(' y ');
  form.querySelector('.calendar-days')!.append(...calendar.map(day => {
   const label = document.createElement('label');
   label.className = 'day';
   const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'dia', value: day.iso, disabled: !day.open });
   input.setAttribute('aria-label', longDay(day.iso) + (day.open ? '' : ', no disponible'));
   const number = document.createElement('span');
-  number.textContent = String(day.number);
+  number.textContent = String(Number(day.iso.slice(8)));
   label.append(input, number);
   return label;
  }));
@@ -69,7 +71,7 @@ const { selected = '' } = Astro.props;
 
  function fillHours() {
   const previous = time.value;
-  time.replaceChildren(new Option('Cualquier hora', ''), ...hoursFor(selectedDay(), now).map(h => new Option(hourLabel(h), String(h))));
+  time.replaceChildren(new Option('Cualquier hora', ''), ...hoursFor(selectedDay(), now).map(h => new Option(timeLabel(h * 60), String(h))));
   if ([...time.options].some(o => o.value === previous)) time.value = previous;
  }
  const currentMessage = () => buildMessage({ services: selectedServices(), day: selectedDay(), hour: time.value, name: name.value, note: note.value });
@@ -114,7 +116,23 @@ const { selected = '' } = Astro.props;
   else window.open(url, '_blank', 'noopener');
  });
 
+ // The live agenda replaces this form when the salon has it on, unless the person already started here.
+ let pick: ((service: string) => void) | undefined;
+ let wanted = '';
+ const live = section.querySelector<HTMLElement>('.agenda')!;
+ let started = false;
+ form.addEventListener('input', () => { started = true; });
+ startAgenda(live, form.dataset.phone!, live.dataset.selected!).then(choose => {
+  if (started) return live.replaceChildren();
+  pick = choose; form.hidden = true;
+  section.querySelector('#booking-title')!.textContent = 'Reserva tu cita';
+  section.querySelector('.booking-intro')!.textContent = 'Elige tu servicio y mira las horas que están libres. Tu cita queda apartada al momento.';
+  if (wanted) pick(wanted);
+ }).catch(() => { /* Off or unreachable: the WhatsApp form stays. */ });
+
  document.querySelectorAll<HTMLElement>('[data-reserve]').forEach(link => link.addEventListener('click', () => {
+  wanted = link.dataset.reserve!;
+  if (pick) return pick(wanted);
   const box = services.find(s => s.value === link.dataset.reserve);
   if (box) { box.checked = true; setError(servicesField, 'error-services', false); update(); }
  }));
