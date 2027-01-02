@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { business } from '../data/site';
+---
+<BaseLayout title="Mi cita | Gersys Hair Studio" noindex><Header /><main id="main-content" class="container section own"><h1>Tu cita</h1><div id="cita" data-phone={business.phone.replace('+', '')} aria-live="polite"><p class="lead">Buscando tu cita…</p></div></main><Footer /></BaseLayout>
+<style is:global>
+.own h1{margin-bottom:28px}
+.own dl{max-width:560px;margin-block:0 8px;border-top:1px solid var(--line)}
+.own dl div{display:flex;justify-content:space-between;gap:24px;padding-block:14px;border-bottom:1px solid var(--line)}
+.own dt{color:var(--muted)}
+.own dd{text-align:right;font-weight:600}
+</style>
+<script>
+ import { durationLabel, list, longDay, panamaNow, timeLabel } from '../scripts/booking';
+ import { api, h, waLink } from '../scripts/dom';
+ const root = document.querySelector<HTMLElement>('#cita')!;
+ const id = new URLSearchParams(location.search).get('id') ?? '';
+ const fail = (error: unknown) => root.replaceChildren(h('p', { className: 'lead' }, (error as Error).message), h('div', { className: 'actions' }, h('a', { className: 'button', href: '/#reservar' }, 'Reservar cita')));
+
+ function show(cita: any) {
+  const now = panamaNow();
+  const pending = cita.status === 'booked' && (cita.date > now.iso || cita.date === now.iso && cita.start > now.minute);
+  const names = list(cita.items.map((i: any) => i.name));
+  const cancel = h('button', { type: 'button', className: 'button outline', onclick: () => {
+   actions.replaceChildren(h('p', {}, '¿Seguro que quieres cancelarla? La hora quedará libre para otra persona.'),
+    h('button', { type: 'button', className: 'button', onclick: async (e: Event) => { (e.target as HTMLButtonElement).disabled = true; try { show(await api('/api/agenda/cancelar/', { id })); } catch (error) { fail(error); } } }, 'Sí, cancelar'),
+    h('button', { type: 'button', className: 'text-link plain', onclick: () => show(cita) }, 'No, mantenerla'));
+  } }, 'Cancelar cita');
+  const change = h('a', { className: 'button', target: '_blank', rel: 'noopener noreferrer', href: waLink(root.dataset.phone!, `Hola Gersys, soy ${cita.client_name}. Quisiera cambiar mi cita de ${names} del ${longDay(cita.date)}, ${timeLabel(cita.start)}.`) }, 'Cambiarla por WhatsApp');
+  const actions = h('div', { className: 'actions' }, ...pending ? [change, cancel] : [h('a', { className: 'button', href: '/#reservar' }, 'Reservar otra cita')]);
+  root.replaceChildren(
+   ...(cita.status === 'cancelled' ? [h('p', { className: 'lead' }, 'Esta cita está cancelada.')] : []),
+   h('dl', {}, ...[['Servicio', names], ['Día', longDay(cita.date)], ['Hora', timeLabel(cita.start)], ['Duración', durationLabel(cita.minutes)], ['Con', cita.professional], ['A nombre de', cita.client_name]]
+    .map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))), actions);
+ }
+ api(`/api/agenda/cita/?id=${encodeURIComponent(id)}`).then(show).catch(fail);
+</script>

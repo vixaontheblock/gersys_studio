@@ -43,6 +43,7 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent;touch-action:mani
 .button.outline{min-height:46px;padding:8px 22px;background:none;color:var(--ink)}
 .text-link{display:inline-block;padding-block:10px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .actions{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;margin-top:32px}
+.plain{border:0;background:none;cursor:pointer}
 .skip-link{position:fixed;top:8px;left:8px;background:var(--ink);color:#fff;padding:12px;z-index:100;transform:translateY(-160%)}
 .skip-link:focus{transform:none}
 @media(hover:hover){
@@ -125,6 +126,43 @@ html:not(.js) .booking-form{display:none}
 .booking-note{margin-top:16px;color:#c9c9c6;font-size:.9375rem}
 .sent:not(:empty){margin-top:20px;padding:16px 18px;border:1px solid #6b6b68;border-radius:2px}
 .sent a,.sent button{text-decoration:underline;text-underline-offset:4px;background:none;border:0;padding:6px 0;cursor:pointer;font-weight:600}
+
+/* Live agenda */
+.agenda:empty{display:none}
+.menu-group~.menu-group{margin-top:30px}
+.menu-group h3{font-family:inherit;font-weight:600;font-size:1rem;letter-spacing:0;color:#c9c9c6;margin-bottom:4px}
+.menu-item{position:relative;display:flex;align-items:center;gap:16px;min-height:60px;padding:12px 2px;border-bottom:1px solid #3a3a38;cursor:pointer}
+.menu-item input{flex-shrink:0;width:22px;height:22px;margin:0;accent-color:var(--neon)}
+.menu-name{flex:1;font-weight:600}
+.menu-name small{display:block;margin:0}
+.menu-facts{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.menu-facts b{display:block;font-weight:600}
+.menu-facts small{margin:0}
+.menu-item:has(input:checked) b,.menu-item:has(input:checked) .menu-name{color:var(--neon)}
+.menu-help,.agenda-note{color:#c9c9c6;margin-bottom:14px}
+.agenda-note:empty{display:none}
+.agenda-note a,.agenda-hint a,.confirmed a:not(.button),.step{text-decoration:underline;text-underline-offset:4px}
+.agenda-hint{margin-bottom:22px;padding:14px 18px;border:1px solid var(--neon);border-radius:2px}
+.consult{display:block;padding:11px 18px;border:1px solid #6b6b68;border-radius:2px;line-height:1.4;font-weight:500}
+@media(hover:hover){.consult:hover{border-color:#fff}}
+.calendar+.agenda-note{margin:14px 0 0}
+.calendar-steps{display:flex;justify-content:space-between;max-width:470px;margin-top:6px}
+.step{padding:10px 0;border:0;background:none;color:inherit;font-weight:600;cursor:pointer}
+[aria-busy=true] .calendar{opacity:.5}
+.hours-label{margin:16px 0 8px;color:#c9c9c6}
+.hours-label:first-child{margin-top:0}
+.summary{border-top:1px solid #6b6b68}
+.summary div{display:flex;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1px solid #3a3a38}
+.summary dt{color:#c9c9c6}
+.summary dd{text-align:right;font-weight:600;text-wrap:balance}
+.summary dd::first-letter,.confirmed-when::first-letter{text-transform:uppercase}
+.button.confirm{width:100%;min-height:60px;margin-top:20px;background:#fff;border-color:#fff;color:var(--ink);font-size:1.0625rem}
+.button.confirm:disabled{opacity:.6;cursor:progress}
+@media(hover:hover){.button.confirm:hover{background:#e4e4e1}}
+.confirmed{max-width:620px}
+.confirmed h3{font-size:clamp(1.8rem,3.4vw,2.6rem);outline:0}
+.confirmed-when{margin:18px 0 6px;font-size:1.375rem;font-weight:600;color:var(--neon)}
+.confirmed .whatsapp{margin-top:28px}
 
 /* Work */
 .gallery-grid{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;gap:40px clamp(32px,6vw,88px);align-items:start}

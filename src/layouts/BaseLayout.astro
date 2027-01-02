@@ -56,7 +56,7 @@ if (service) graph.push(
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={fullImage} />
   <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')} />
-  {import.meta.env.PROD && <>
+  {import.meta.env.PROD && !noindex && <>
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-22J5KG4VX2"></script>
     <script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-22J5KG4VX2');</script>
   </>}
